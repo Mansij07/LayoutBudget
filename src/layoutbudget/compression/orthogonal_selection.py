@@ -1,4 +1,5 @@
 """Incrementally maintain the maximum overlap with selected anchors (Eqs. 7–9)."""
+
 import numpy as np
 
 
@@ -13,14 +14,14 @@ def select(vectors, entropy, saliency, count, config, cells=None):
         return vectors.copy(), anchors, [[a] for a in anchors]
     norms = np.linalg.norm(vectors, axis=1)
     unit = vectors / (norms[:, None] + 1e-8)
-    weight = .10 * norms / max(float(norms.max()), 1e-8)
+    weight = 0.10 * norms / max(float(norms.max()), 1e-8)
     if config.saliency:
-        weight += .45 * entropy + .45 * saliency
+        weight += 0.45 * entropy + 0.45 * saliency
     anchors = []
     available = np.ones(len(unit), dtype=bool)
     overlap = np.zeros(len(unit), np.float32)
     for _ in range(count):
-        score = weight * np.maximum(.05, 1 - .85 * overlap)
+        score = weight * np.maximum(0.05, 1 - 0.85 * overlap)
         anchor = int(np.argmax(np.where(available, score, -np.inf)))
         anchors.append(anchor)
         available[anchor] = False

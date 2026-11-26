@@ -16,6 +16,8 @@ Freeze the encoder, page membership, model revision and query judgments before c
 
 Upstream methods: [ColPali](https://github.com/illuin-tech/colpali), [hierarchical pooling source](https://github.com/illuin-tech/colpali/blob/main/colpali_engine/compression/token_pooling/hierarchical_token_pooling.py), [DocPruner](https://arxiv.org/abs/2509.23883), [Light-ColPali](https://aclanthology.org/2025.findings-acl.1003/) and [ColParse](https://arxiv.org/abs/2603.01666).
 
+The separate official-pooling run executed `colpali-engine==0.3.18`, `HierarchicalTokenPooler.pool_embeddings` with `pool_factor=8` and `num_workers=1`. For 1,030 input rows this yielded 128 vectors for every page. It scored 79.74% macro nDCG@5 and 72.50% Recall@1 on the same corpus. LayoutBudget-Pro trailed it by 4.29 macro points, paired 95% interval −6.71 to −1.95. [Official run](../results/study/official_pooling/benchmark/metrics.csv) · [Pinned upstream code](https://github.com/illuin-tech/colpali/blob/3520798500f5d0f54b1d0b6b75104d82c51462a5/colpali_engine/compression/token_pooling/hierarchical_token_pooling.py)
+
 ColParse uses parsed subimages, re-encoding and page-level fusion. A region-wise mean of raw patches would implement a different experiment. To compare a compatible external run, add `external: {ColParse: {manifest: ../data/colparse/export.json}}` to the benchmark config. Export JSON requires source, version, configuration, checkpoint, revision and budgets. Each budgets entry maps a string budget to an exact {page ID: FP16 NPY filename} mapping. The runner rejects query-space, budget and page-set mismatches. Variable-budget or independently trained query encoders require a separate protocol.
 
 ## Measurements and inference

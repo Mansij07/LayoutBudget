@@ -66,8 +66,8 @@ A GPU-capable PyTorch build is needed for CUDA inference. The tested GPU has 6 G
 
 ## Publish your copy
 
-From this Git repository, authenticate the GitHub CLI and run the following when ready to publish. Review the MIT license and paper attribution first.
+Inspect the configured destination with `git remote -v`. To publish current commits to an existing authorized origin, run `git push origin main`. To create a separate public repository with a distinct remote name, authenticate the GitHub CLI and run the following. Review the MIT license and paper attribution first.
 
 ```sh
-gh repo create layoutbudget-pro --public --source=. --remote=origin --push
+gh repo create layoutbudget-pro --public --source=. --remote=publication --push
 ```

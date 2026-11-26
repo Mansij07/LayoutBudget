@@ -1,0 +1,98 @@
+{
+  "timestamp": "2026-11-26T10:11:12.530942+00:00",
+  "elapsed_s": 382.8164926999998,
+  "environment": {
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 581.86",
+    "versions": {
+      "numpy": "2.5.3",
+      "opencv-python-headless": "5.1.0.95",
+      "scipy": "1.18.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "pillow": "12.3.0",
+      "torch": "2.14.0+cu130",
+      "torchvision": "0.29.0+cu130",
+      "transformers": "5.22.1",
+      "PyMuPDF": "2.0",
+      "pyarrow": "26.0.0",
+      "huggingface-hub": "2.4.0",
+      "colpali-engine": "0.3.18",
+      "pytest": "9.2.0",
+      "PyYAML": "6.0.3"
+    },
+    "git_commit": "197f0bbce669d719e974feb228dec1fa2309b1dc",
+    "git_status": "M README.md\n M docs/QUICKSTART.md\n M examples/basic_compression.py\n M examples/real_colpali_workflow.py\n M examples/retrieval_example.py\n M pyproject.toml\n M scripts/build_index.py\n M scripts/compress.py\n M scripts/extract_embeddings.py\n M scripts/generate_plots.py\n M scripts/prepare_vidore.py\n M scripts/run_ablations.py\n M scripts/run_benchmarks.py\n M scripts/run_retrieval.py\n M scripts/verify_installation.py\n M src/layoutbudget/__init__.py\n M src/layoutbudget/allocation/water_filling.py\n M src/layoutbudget/analysis/density.py\n M src/layoutbudget/analysis/sobel_entropy.py\n M src/layoutbudget/baselines/pooling.py\n M src/layoutbudget/cli.py\n M src/layoutbudget/compression/orthogonal_selection.py\n M src/layoutbudget/compression/pipeline.py\n M src/layoutbudget/compression/quantization.py\n M src/layoutbudget/config.py\n M src/layoutbudget/evaluation/benchmark.py\n M src/layoutbudget/evaluation/bootstrap.py\n M src/layoutbudget/evaluation/plots.py\n M src/layoutbudget/evaluation/protocol.py\n M src/layoutbudget/indexing/compressed_index.py\n M src/layoutbudget/indexing/serialization.py\n M src/layoutbudget/io.py\n M src/layoutbudget/models/colpali_adapter.py\n M src/layoutbudget/preprocessing/image_loader.py\n M src/layoutbudget/preprocessing/pdf_renderer.py\n M src/layoutbudget/registers/global_register_pool.py\n M src/layoutbudget/retrieval/maxsim.py\n M src/layoutbudget/retrieval/metrics.py\n M tests/integration/test_cli.py\n M tests/integration/test_index.py\n M tests/unit/test_algorithms.py\n M tests/unit/test_evaluation.py\n M tests/unit/test_layout.py",
+    "blas_threads": "1"
+  },
+  "config": {
+    "dataset": "../data/study/manifest.json",
+    "output": "../results/study/official_pooling",
+    "expected_counts": [
+      400,
+      320
+    ],
+    "budgets": [
+      128
+    ],
+    "compression": {
+      "budget": 128
+    },
+    "baselines": [
+      "hierarchical_engine"
+    ],
+    "latency_repeats": 1,
+    "seed": 42
+  },
+  "resolved_compression": {
+    "budget": 128,
+    "gamma": 0.6,
+    "priors": true,
+    "registers": true,
+    "saliency": true,
+    "orthogonal": true,
+    "consolidate": true,
+    "mixed_precision": true,
+    "tau": 0.78,
+    "rules": {
+      "ink_level": 225,
+      "line_length": 21,
+      "blank_ink": 0.018,
+      "blank_saliency": 0.08,
+      "line_fraction": 0.012,
+      "figure_chroma": 18,
+      "figure_entropy": 0.5,
+      "heading_ink": 0.15
+    }
+  },
+  "ablation_switches": {},
+  "seed": 42,
+  "pages": 400,
+  "queries": 320,
+  "checkpoint": "vidore/colpali-v1.3-hf",
+  "revision": "133a9eb02947310513f52f8f0d39d622e0eab8dc",
+  "dataset_version": "vidore-v1-local-subset",
+  "evidence": "local",
+  "selection": {
+    "pages_per_domain": 100,
+    "queries_per_domain": 80,
+    "min_content": 508
+  },
+  "revisions": {
+    "vidore/arxivqa_test_subsampled": "b8a106812c8682bab08935cf5d1b4566c82562de",
+    "vidore/tatdqa_test": "b46fea43695e14697510104a3331d9e88683a416",
+    "vidore/infovqa_test_subsampled": "f793e830aaeae1ceb8a2df626fc555b3fd04d3db",
+    "vidore/docvqa_test_subsampled": "49bf8f13e13c41dd8cdb0cae5314e31c1da1e0d6"
+  },
+  "data_sha256": "b7e52469fb9a14080d5751d268df38839de39eab98143846837ff35cb513f452",
+  "outputs": [
+    "metrics.csv",
+    "queries.csv",
+    "domains.csv",
+    "bootstrap.csv",
+    "regions.csv",
+    "analysis_time.csv"
+  ]
+}

@@ -1,4 +1,5 @@
 """Capacity-bounded proportional allocation with deterministic integer rounding."""
+
 import numpy as np
 
 
@@ -12,7 +13,9 @@ def allocate(capacities, weights, budget: int) -> np.ndarray:
     if not isinstance(budget, (int, np.integer)) or isinstance(budget, bool) or budget < 0:
         raise ValueError("budget must be a nonnegative integer")
     if budget > sum(map(int, cap)):
-        raise ValueError(f"insufficient content patch capacity: requested {budget}, available {sum(map(int,cap))}")
+        raise ValueError(
+            f"insufficient content patch capacity: requested {budget}, available {sum(map(int, cap))}"
+        )
     result = np.zeros(len(cap), dtype=np.int64)
     active = np.flatnonzero(cap)
     remaining = int(budget)

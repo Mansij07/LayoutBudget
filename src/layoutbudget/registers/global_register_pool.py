@@ -1,4 +1,5 @@
 """Spatial-half and instruction registers with auditable source IDs."""
+
 import numpy as np
 
 
@@ -11,8 +12,13 @@ def register_pool(page, blank_mask):
         if not len(ids):
             ids, source = blank, "all_blanks"
         if not len(ids):
-            ids, source = np.arange(half*512, (half+1)*512), "visual_half"
+            ids, source = np.arange(half * 512, (half + 1) * 512), "visual_half"
         groups.append((ids, source))
-    groups.extend([(np.arange(1024,1027), "prompt_first"), (np.arange(1027,1030), "prompt_last")])
-    return [(page[ids].mean(axis=0, dtype=np.float32),
-             {"kind":"register", "source":source, "members":ids.tolist()}) for ids, source in groups]
+    groups.extend([(np.arange(1024, 1027), "prompt_first"), (np.arange(1027, 1030), "prompt_last")])
+    return [
+        (
+            page[ids].mean(axis=0, dtype=np.float32),
+            {"kind": "register", "source": source, "members": ids.tolist()},
+        )
+        for ids, source in groups
+    ]

@@ -1,5 +1,7 @@
 """Decode images and map their RGB pixels to the paper's fixed square."""
+
 from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
