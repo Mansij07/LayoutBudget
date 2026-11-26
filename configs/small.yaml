@@ -1,0 +1,5 @@
+dataset: ../data/embeddings/manifest.json
+output: ../results/small
+compression: {budget: 128}
+budgets: [32,64,96,128,192,256,384,512]
+seed: 42

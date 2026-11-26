@@ -1,0 +1,8 @@
+dataset: ../data/study/manifest.json
+output: ../results/study
+expected_counts: [400,320]
+budgets: [32,64,96,128,192,256,384,512]
+compression: {budget: 128, priors: true}
+baselines: [mean_single, norm_topk, uniform_windows, hierarchical_ward]
+latency_repeats: 1
+seed: 42

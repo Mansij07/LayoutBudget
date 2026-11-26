@@ -1,0 +1,6 @@
+dataset: ../data/study/manifest.json
+output: ../results/study
+expected_counts: [400,320]
+compression: {budget: 128, priors: true}
+seed: 42
+latency_repeats: 1
