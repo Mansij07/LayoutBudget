@@ -7,6 +7,17 @@ from scipy.spatial.distance import pdist
 
 def baseline(name: str, page, budget: int, trees=None):
     v = page.astype(np.float32)
+    if name == "hierarchical_engine":
+        from colpali_engine.compression.token_pooling import HierarchicalTokenPooler
+        import torch
+        factor = len(v)//budget
+        if factor < 1 or len(v)//factor != budget:
+            raise ValueError("the official integer pooling factor cannot express this budget")
+        pooled = HierarchicalTokenPooler().pool_embeddings(
+            [torch.from_numpy(page)],pool_factor=factor,num_workers=1,return_dict=False)[0]
+        if len(pooled) != budget:
+            raise ValueError("official pooler produced fewer clusters than the target")
+        return pooled.cpu().numpy()
     if name == "full":
         return page
     if name == "mean_single":

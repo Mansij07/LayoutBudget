@@ -41,7 +41,7 @@ def dataset(path, expected=None):
 def environment():
     libraries = {}
     for pkg in ("numpy","opencv-python-headless","scipy","pandas","matplotlib","pillow","torch",
-                "torchvision","transformers","PyMuPDF","pyarrow","huggingface-hub","pytest","PyYAML"):
+                "torchvision","transformers","PyMuPDF","pyarrow","huggingface-hub","colpali-engine","pytest","PyYAML"):
         try:
             libraries[pkg] = metadata.version(pkg)
         except metadata.PackageNotFoundError:

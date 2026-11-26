@@ -10,6 +10,8 @@ from layoutbudget.io import read
 
 def plots(source, output):
     root,out = Path(source),Path(output)
+    if (root/"study"/"benchmark"/"run.json").is_file():
+        root = root/"study"
     if not (root/"benchmark"/"run.json").exists():
         matches = list(root.glob("*/benchmark/run.json"))
         if len(matches) != 1:

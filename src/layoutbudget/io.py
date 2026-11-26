@@ -1,6 +1,8 @@
 """Local JSON manifests and atomic writes. Paths resolve relative to each manifest."""
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
+from contextlib import contextmanager
 import os
 import json
 import numpy as np
@@ -36,6 +38,22 @@ def unique(rows, name):
 
 def array(root, filename):
     return np.load(Path(root)/filename,allow_pickle=False)
+
+
+@contextmanager
+def new_output(destination):
+    """Publish a complete dataset directory in one rename, including concurrent attempts."""
+    target = Path(destination)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    if target.is_dir() and not any(target.iterdir()):
+        target.rmdir()
+    if target.exists():
+        raise ValueError(f"choose a fresh output directory: {target}")
+    with TemporaryDirectory(dir=target.parent) as staging:
+        bundle = Path(staging)/"data"
+        bundle.mkdir()
+        yield bundle
+        bundle.rename(target)
 
 
 def page_rows(path):

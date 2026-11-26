@@ -1,0 +1,11 @@
+# Boundaries of the evidence
+
+The original paper's page IDs, query judgments, checkpoint commit, exact software and hardware, sample selection and LLM settings are unavailable. Matching counts and domain names cannot identify the original test set. The independent public-data run conditions inclusion on image layout and query availability. Estimates describe that corpus. They cannot be extrapolated to full ViDoRe, sparse pages, page collections in other languages, or enterprise indices.
+
+Sobel and morphology identify texture and lines using deterministic heuristics. A table without ruling can look like text; graphs with axes can resemble tables. Printed labels, saliency bins and cells inferred from cosine are proxies. Unknown semantic boundaries can still be crossed. Explicit cell IDs constrain consolidation. Zero-register fallback and the axis of the blank split are reconstruction choices. Real normalized ColPali vectors may have much less norm variation than the 0.95–1.28 range in the paper. A four-centroid representation does not prove that the discarded patches encode global state.
+
+A page with too few nonblank visual patches cannot conserve a large fixed content budget without changing an invariant. A capacity error leaves the choice of a smaller supported budget to the caller. The upper end of the budget sweep can exceed the paper's 10× target even with packed codes. Metadata and file framing have real costs.
+
+Search is exhaustive and decodes to a resident FP32 index. Latencies are CPU results on a fixed corpus. Model inference, disk I/O at load, candidate generation and fused integer scoring would require separate measurements. Copied provenance and audit metadata may matter more than the quantizer header on complex pages.
+
+The requested mean-pooled and norm-pruned baselines can be reproduced from the common embeddings. Trained BiPali, DocPruner's original pruning strategy, the tuned Light-ColPali system and the ColParse parser are separate systems. Exact matched-budget official exports were unavailable. No original-benchmark or ColParse significance claim follows from the locally defined comparators. See the [experiment protocol](EXPERIMENT_PROTOCOL.md).

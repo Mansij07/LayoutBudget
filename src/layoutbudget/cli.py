@@ -9,7 +9,7 @@ from layoutbudget.compression.pipeline import compress
 from layoutbudget.config import configured
 from layoutbudget.indexing.compressed_index import load_index,save_index
 from layoutbudget.indexing.serialization import PackedPage
-from layoutbudget.io import array,page_rows,read,unique,write
+from layoutbudget.io import array,new_output,page_rows,read,unique,write
 
 COMMANDS = ("extract_embeddings","compress","build_index","run_retrieval","run_benchmarks",
             "run_ablations","generate_plots","verify_installation")
@@ -55,18 +55,16 @@ def execute(args):
             cfg["budget"] = args.budget
         cfg = configured(cfg)
         root,_,pages = page_rows(args.input)
-        args.output.mkdir(parents=True,exist_ok=True)
-        if (args.output/"manifest.json").exists():
-            raise ValueError("choose a fresh compressed output directory")
-        manifest = []
-        for n,row in enumerate(pages):
-            page = compress(root/row["image"],array(root,row["embedding"]),cfg,
-                            cell_ids=array(root,row["cell_ids"]) if "cell_ids" in row else None,
-                            metadata=row.get("metadata"))
-            path = args.output/f"{n}.lbp"
-            path.write_bytes(page.dumps())
-            manifest.append({"id":row["id"],"file":path.name})
-        write(args.output/"manifest.json",{"pages":manifest})
+        with new_output(args.output) as folder:
+            manifest = []
+            for n,row in enumerate(pages):
+                page = compress(root/row["image"],array(root,row["embedding"]),cfg,
+                                cell_ids=array(root,row["cell_ids"]) if "cell_ids" in row else None,
+                                metadata=row.get("metadata"))
+                path = folder/f"{n}.lbp"
+                path.write_bytes(page.dumps())
+                manifest.append({"id":row["id"],"file":path.name})
+            write(folder/"manifest.json",{"pages":manifest})
     elif args.command == "build_index":
         pages = read(args.input/"manifest.json")["pages"]
         save_index(args.output/"pages.lbi",((r["id"],PackedPage.loads((args.input/r["file"]).read_bytes()))

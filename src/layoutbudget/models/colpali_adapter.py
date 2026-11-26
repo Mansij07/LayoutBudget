@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from layoutbudget.compression.pipeline import validate_page
-from layoutbudget.io import read, unique, write
+from layoutbudget.io import array, new_output, read, unique, write
 from layoutbudget.preprocessing.pdf_renderer import render_pdf
 
 CHECKPOINT = "vidore/colpali-v1.3-hf"
@@ -54,10 +54,11 @@ class ColPaliAdapter:
 
 def extract(source, output, adapter):
     """Read a PDF/directory or an image/query source manifest and write canonical data."""
-    source,output = Path(source),Path(output)
-    output.mkdir(parents=True,exist_ok=True)
-    if (output/"manifest.json").exists():
-        raise ValueError("extraction destination already contains a manifest")
+    with new_output(output) as staging:
+        _extract_into(Path(source),staging,adapter)
+
+
+def _extract_into(source, output, adapter):
     queries = []
     if source.suffix.lower() == ".json":
         descriptor = read(source)
@@ -79,6 +80,13 @@ def extract(source, output, adapter):
     for n,(row,image) in enumerate(images()):
         (vec,prompt_ids), = adapter.pages([image])
         name = f"page-{n:05d}"
+        if "cell_ids" in row:
+            cells = array(source.parent,row["cell_ids"])
+            if cells.shape != (1024,) or cells.dtype.kind not in "iu":
+                raise ValueError(f"invalid cell annotation for {row['id']}")
+            filename = name+"-cells.npy"
+            np.save(output/filename,cells)
+            row = {**row,"cell_ids":filename}
         image.save(output/(name+".png"))
         np.save(output/(name+".npy"),vec)
         pages.append({**row,"image":name+".png","embedding":name+".npy","prompt_ids":prompt_ids})

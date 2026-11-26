@@ -1,0 +1,8 @@
+dataset: ../data/study/manifest.json
+output: ../results/study/official_pooling
+expected_counts: [400,320]
+budgets: [128]
+compression: {budget: 128}
+baselines: [hierarchical_engine]
+latency_repeats: 1
+seed: 42
