@@ -9,7 +9,8 @@ data/*
 !data/README.md
 results/*
 !results/README.md
-!results/local-paper-pages/
+!results/study/
+results/study/**/*.lbi
 *.npy
 *.safetensors
 *.lbp

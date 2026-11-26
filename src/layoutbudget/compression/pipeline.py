@@ -18,12 +18,16 @@ def validate_page(embeddings):
 
 
 def compress(image, embeddings, config: Config = Config(), *, cell_ids=None, metadata=None) -> PackedPage:
+    return compress_layout(analyze(image,config.rules), embeddings, config, cell_ids=cell_ids, metadata=metadata)
+
+
+def compress_layout(layout, embeddings, config: Config = Config(), *, cell_ids=None, metadata=None) -> PackedPage:
+    """Reuse the exact same pixel analysis across independent evaluations of a page."""
     page = validate_page(embeddings).astype(np.float32)
     if cell_ids is not None:
         cell_ids = np.asarray(cell_ids)
         if cell_ids.shape != (1024,) or cell_ids.dtype.kind not in "iu":
             raise ValueError("cell_ids must contain 1024 integer cell labels")
-    layout = analyze(image,config.rules)
     regions = [r for r in layout.regions if r.label != "blank_margin"]
     weights = [density(r,config.gamma,config.priors) for r in regions]
     allocations = allocate([len(r.patches) for r in regions],weights,config.budget-4*config.registers)

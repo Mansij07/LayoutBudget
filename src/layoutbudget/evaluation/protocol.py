@@ -1,5 +1,6 @@
 """Load genuine page and query assets, and record run provenance."""
 import hashlib
+import json
 import platform
 import subprocess
 import sys
@@ -65,7 +66,8 @@ def fingerprint(pages,queries):
         h.update(row["vector"].tobytes())
         if "path" in row:
             h.update(row["path"].read_bytes())
+            if row.get("cells") is not None:
+                h.update(row["cells"].tobytes())
         if "qrels" in row:
-            import json
             h.update(json.dumps([row["qrels"],row["domain"]],sort_keys=True).encode())
     return h.hexdigest()

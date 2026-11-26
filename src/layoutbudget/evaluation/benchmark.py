@@ -7,12 +7,14 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import ZipFile
 import json
+import logging
 import numpy as np
 import pandas as pd
 import yaml
 from layoutbudget.analysis.sobel_entropy import analyze
 from layoutbudget.baselines.pooling import baseline
-from layoutbudget.compression.pipeline import compress
+from layoutbudget.compression.pipeline import compress_layout
+from layoutbudget.preprocessing.image_loader import page_pixels
 from layoutbudget.config import BUDGETS, configured
 from layoutbudget.evaluation.bootstrap import paired_bootstrap
 from layoutbudget.evaluation.protocol import dataset, environment, fingerprint
@@ -25,7 +27,7 @@ from layoutbudget.retrieval.metrics import metrics
 ABLATIONS = {"without_registers":{"registers":False},"without_saliency":{"saliency":False},
              "without_orthogonal":{"orthogonal":False},"without_consolidation":{"consolidate":False},
              "without_quantization":{"mixed_precision":False},"linear_area":{"gamma":1.}}
-BASELINES = ("mean_single","norm_topk","uniform_windows","hierarchical_ward")
+BASELINES = ("mean_single","norm_topk","uniform_windows","hierarchical_ward","visual_cosine_pool")
 
 
 def dense_size(docs,path):
@@ -98,19 +100,30 @@ def run(config_file, ablations=False):
                     jobs.append((name,1 if name=="mean_single" else b,None))
             jobs.extend((name,b,None) for name in cfg.get("external",{}))
     observations,summary,regions,domain_rows = [],[],[],[]
+    timings = []
+    for p in pages:
+        p["trees"] = {}
+        t = perf_counter()
+        pixels = page_pixels(p["path"])
+        ready = perf_counter()
+        p["layout"] = analyze(pixels,settings.rules)
+        finish = perf_counter()
+        timings.append({"page":p["id"],"analysis_ms":1000*(finish-ready),
+                        "decode_resize_ms":1000*(ready-t)})
     for name,budget,profile in jobs:
+        logging.getLogger(__name__).info("method=%s budget=%d pages=%d",name,budget,len(pages))
         job_start = perf_counter()
         docs,packed,sizes,errors = {},{},[],[]
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory(dir=out) as tmp:
             path = Path(tmp)/"index.zip"
             if name in cfg.get("external",{}):
                 docs = external_docs(cfg["external"][name],pages,info,budget,root)
             else:
                 for p in pages:
                     if profile is None:
-                        docs[p["id"]] = baseline(name,p["vector"],budget)
+                        docs[p["id"]] = baseline(name,p["vector"],budget,p["trees"])
                     else:
-                        page = compress(p["path"],p["vector"],profile,cell_ids=p["cells"])
+                        page = compress_layout(p["layout"],p["vector"],profile,cell_ids=p["cells"])
                         packed[p["id"]] = page
                         docs[p["id"]] = page.vectors()
                         sizes.append(page.storage())
@@ -157,12 +170,7 @@ def run(config_file, ablations=False):
             comparisons.append({"budget":b,"baseline":other,**paired_bootstrap(
                 a.ndcg5,paired.ndcg5,a.domain,seed=seed)})
     pd.DataFrame(comparisons).to_csv(out/"bootstrap.csv",index=False)
-    times = []
-    for p in pages:
-        t = perf_counter()
-        analyze(p["path"],settings.rules)
-        times.append((perf_counter()-t)*1000)
-    pd.DataFrame({"page":[p["id"] for p in pages],"analysis_ms":times}).to_csv(out/"analysis_time.csv",index=False)
+    pd.DataFrame(timings).to_csv(out/"analysis_time.csv",index=False)
     write(out/"run.json",{"timestamp":timestamp,"elapsed_s":perf_counter()-start,"environment":environment(),
           "config":cfg,"resolved_compression":asdict(settings),"ablation_switches":ABLATIONS if ablations else {},
           "seed":seed,"pages":len(pages),"queries":len(queries),"checkpoint":info["checkpoint"],

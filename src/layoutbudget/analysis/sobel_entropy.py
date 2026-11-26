@@ -52,10 +52,14 @@ def analyze(image, rules: LayoutRules = LayoutRules()) -> Layout:
     ink = (gray < rules.ink_level).astype(np.uint8)
     coverage = patch_mean(ink)
     chroma = patch_mean(np.ptp(rgb, axis=2))
-    lines = []
+    openings = []
     for shape in ((1, rules.line_length), (rules.line_length, 1)):
         opened = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones(shape, np.uint8))
-        lines.append(cv2.blur(patch_mean(opened), (3, 3)) > rules.line_fraction)
+        openings.append(opened)
+    # A filled rectangle survives both openings. Count direction-exclusive
+    # pixels so a solid logo cannot be mistaken for intersecting table rules.
+    lines = [cv2.blur(patch_mean((a > b).astype(np.uint8)), (3, 3)) > rules.line_fraction
+             for a,b in (openings,openings[::-1])]
     labels = np.full((32, 32), 2, np.uint8)
     labels[coverage < rules.heading_ink] = 4
     labels[(chroma > rules.figure_chroma) | (entropy.reshape(32, 32) > rules.figure_entropy)] = 3

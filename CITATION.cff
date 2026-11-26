@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the LayoutBudget-Pro research paper and the revision of this implementation used."
+title: "LayoutBudget-Pro: Content-Adaptive Multi-Vector Compression for Late-Interaction Visual Document Retrieval"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Jain
+    given-names: Mansij
+license: MIT
