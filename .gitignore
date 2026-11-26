@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv*/
+build/
+dist/
+data/*
+!data/README.md
+results/*
+!results/README.md
+!results/local-paper-pages/
+*.npy
+*.safetensors
+*.lbp
+.env
